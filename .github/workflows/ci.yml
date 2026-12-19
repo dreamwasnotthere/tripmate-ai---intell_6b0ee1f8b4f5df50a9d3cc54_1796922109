@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python tests and frontend smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tripmate-ai-complete/requirements-dev.txt
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        working-directory: tripmate-ai-complete
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run automated Python tests
+        working-directory: tripmate-ai-complete
+        run: python -m pytest -q
+
+      - name: Run frontend smoke test
+        working-directory: tripmate-ai-complete
+        run: node tests/frontend/ui_smoke.js
