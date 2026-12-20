@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}TripMate AI: plan a trip in plain English{% endblock %}
+{% block body %}
+<header class="top">
+  <div class="wrap top-inner">
+    <p class="brand">TripMate <span>AI</span></p>
+    <ul class="health" id="health" aria-label="Service status">
+      <li class="pill pill-wait">Checking services…</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Tell us the trip. We&rsquo;ll plan it.</h1>
+    <p>Write it the way you&rsquo;d say it to a friend. Four AI agents research flights and hotels, build a day-by-day itinerary and estimate your budget.</p>
+  </section>
+
+  <form id="trip-form" class="ticket" novalidate>
+    <div class="ticket-main">
+      <label for="query" class="ticket-label">Describe your trip</label>
+      <textarea id="query" name="query" rows="4" minlength="10" maxlength="2000" required
+        placeholder="e.g. 4 days in Goa from Delhi for 2 people, budget 50,000 INR, we love beaches and seafood"></textarea>
+      <div class="ticket-row">
+        <span class="hint" id="char-count">0 / 2000</span>
+      </div>
+      <div class="examples" role="group" aria-label="Example requests">
+        <span class="examples-label">Try one:</span>
+        {% for ex in examples %}
+        <button type="button" class="chip" data-example="{{ ex }}">{{ ex[:46] }}…</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="ticket-stub">
+      <div class="stub-meta">
+        <p class="stub-label">Session</p>
+        <span id="thread-id" class="stub-id">new trip</span>
+        <div class="stub-actions">
+          <button type="button" id="copy-thread-btn" class="link-btn" disabled>Copy ID</button>
+          <button type="button" id="new-trip-btn" class="link-btn">New trip</button>
+        </div>
+      </div>
+      <button type="submit" id="plan-btn" class="primary">Plan my trip</button>
+    </div>
+  </form>
+
+  <form id="load-form" class="load" novalidate>
+    <label for="session-id">Continue an earlier session</label>
+    <input id="session-id" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+           maxlength="64" placeholder="Paste a session ID">
+    <button type="submit" id="load-session-btn" class="secondary">Load</button>
+  </form>
+
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <section id="results" class="results" hidden aria-label="Your trip plan">
+    <div class="results-head">
+      <h2 id="results-title">Your trip</h2>
+      <div class="results-actions">
+        <button type="button" id="download-btn" class="secondary">Download JSON</button>
+        <button type="button" id="print-btn" class="secondary">Print</button>
+      </div>
+    </div>
+    <p id="summary" class="summary"></p>
+    <div id="warnings"></div>
+    <section class="block"><h3>Flights</h3><div id="flights"></div></section>
+    <section class="block"><h3>Hotels</h3><div id="hotels"></div></section>
+    <section class="block"><h3>Day by day</h3><div id="itinerary"></div></section>
+    <section class="block"><h3>Estimated budget</h3><div id="budget"></div></section>
+    <section class="block"><h3>Recommendations</h3><div id="recommendations"></div></section>
+    <p id="disclaimer" class="disclaimer"></p>
+  </section>
+</main>
+
+<footer class="wrap foot">TripMate AI v{{ version }}. Estimates only. Verify before you book.</footer>
+{% endblock %}
